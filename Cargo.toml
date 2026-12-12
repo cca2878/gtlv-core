@@ -12,6 +12,11 @@ categories = ["computer-vision"]
 [lib]
 name = "gtlv_core"
 
+[features]
+default = []
+# 可选：滑动背景还原与缺口定位
+slide = []
+
 [dependencies]
 # 推理引擎（加载 NNEF 格式的单路 YOLO26-JDE 模型）
 tract-nnef = "=0.23.11"

@@ -30,13 +30,16 @@ jobs:
       - name: cargo fmt
         run: cargo fmt --all -- --check
 
+      # 默认 feature 与全部 feature 各跑一遍：可选的 slide 模块只在后者中编译。
       - name: cargo clippy
-        run: cargo clippy --all-targets -- -D warnings
+        run: |
+          cargo clippy --all-targets -- -D warnings
+          cargo clippy --all-targets --all-features -- -D warnings
 
       - name: cargo test
-        run: cargo test
+        run: cargo test --all-features
 
-      # 本 crate 须保持可为 wasm32-wasip1 构建：Go 壳正是这样消费它的，
+      # 本 crate 须保持可为 wasm32-wasip1 构建：gtlv-go 以此形式使用它，
       # 而 wasm 缺少一些只考虑原生时可能用到的 API。
       - name: build for wasm32-wasip1
         run: cargo build --release --target wasm32-wasip1

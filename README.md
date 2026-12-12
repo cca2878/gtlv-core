@@ -1,11 +1,12 @@
 # gtlv-core
 
-gt 点选验证码的推理核心，以纯 Rust 实现。
+gt 点选验证码的推理核心，以纯 Rust 实现；可选提供滑动验证码的缺口定位。
 
 对于一张验证码图像，本 crate 输出答案格的位置、各答案格与提示词各字的特征向量，以及提示词字数 k。特征到点击坐标的转换由调用方完成，其规格见[匹配契约](#匹配契约)一节。
 
 - **联合检测与特征提取**：单路 YOLO26-JDE（NNEF），单次前向同时输出提示框、答案格与 stride-4 密集特征图，经 `3×3 RoIAlign` + L2 归一化得到各目标的 576 维嵌入
 - **字数标定**：依据提示框相对图像宽度的比例得出 k（对提示框高度抖动免疫），不依赖检测到的答案格数量
+- **滑动缺口定位（`slide` feature，默认关闭）**：还原乱序下发的滑动背景并定位缺口水平位置，输入为 PNG/JPEG 字节
 
 本 crate 不含网络 I/O 与跨语言绑定，行为确定。推理后端采用 [tract](https://github.com/sonos/tract) 的 NNEF 加载器，为纯 Rust 实现，不依赖 ONNX Runtime 或 CGO，可编译至 `wasm32-wasip1` 及各原生 target。
 
@@ -41,6 +42,8 @@ for (detection, features) in result.detections.iter().zip(&result.answer_feature
 
 ```toml
 gtlv-core = { git = "https://github.com/cca2878/gtlv-core", rev = "..." }
+# 需要滑动缺口定位时启用 slide：
+# gtlv-core = { git = "https://github.com/cca2878/gtlv-core", rev = "...", features = ["slide"] }
 ```
 
 ## 模型内置
@@ -63,7 +66,8 @@ Rust 版本及所需 target 由 `rust-toolchain.toml` 声明，rustup 将自动�
 
 ```bash
 cargo test
-cargo build --release --target wasm32-wasip1   # 供 WASM 调用方使用
+cargo test --all-features
+cargo build --release --target wasm32-wasip1   # 供 WASM 调用方使用（默认不含 slide）
 ```
 
 ## 许可
