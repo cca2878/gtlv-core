@@ -1,7 +1,6 @@
 //! 领域数据类型：推理引擎的产物模型（纯 Rust，无序列化/无跨语言绑定）。
 //!
-//! 曾内联在 wasm 壳的 `wire` 模块里；抽入 core 后，wasm 壳的字节序列化与将来 pyo3 壳的
-//! Python 对象转换都各自在壳内针对这些类型写 wrapper（边界层不复用，见 core-shell 原则）。
+//! 序列化与跨语言对象转换由各调用方针对这些类型自行实现。
 
 #[derive(Clone, Copy, Default)]
 pub struct BoundingBox {
@@ -18,11 +17,16 @@ pub struct Detection {
     pub class_id: i32,
 }
 
+/// 分阶段耗时（毫秒）。gtlv-go 的 WASM 线缆格式按此字段布局序列化，改名或删字段会破坏其解析。
 #[derive(Clone, Copy, Default)]
 pub struct PerfTimings {
+    /// 图像解码。
     pub preprocess_ms: i64,
+    /// 单路 JDE 前向（letterbox + 推理 + 输出解析）。
     pub yolo_infer_ms: i64,
+    /// 在共享特征图上做 RoIAlign 取特征。
     pub crop_resize_ms: i64,
+    /// 恒为 0：特征来自检测的同一次前向，已无独立的特征推理阶段；仅为线缆布局占位。
     pub siamese_infer_ms: i64,
     pub total_ms: i64,
 }

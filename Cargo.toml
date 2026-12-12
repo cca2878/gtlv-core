@@ -1,25 +1,28 @@
 [package]
 name = "gtlv-core"
-version = "0.1.3"
+version = "0.2.0"
 edition = "2021"
-description = "gt 点选求解的纯 Rust functional core（YOLO 检测 + Siamese 特征 + 编排），无跨语言绑定/无 I/O，供 wasm 壳与 pyo3 壳各自复用"
+description = "gt 点选求解的纯 Rust functional core（单路 YOLO26-JDE 检测与特征联合推理），无跨语言绑定/无 I/O，供 WASM 与 Python 绑定复用"
 license = "AGPL-3.0-only"
 repository = "https://github.com/cca2878/gtlv-core"
 readme = "README.md"
-keywords = ["gt", "captcha", "yolo", "siamese", "tract"]
+keywords = ["gt", "captcha", "yolo", "jde", "tract"]
 categories = ["computer-vision"]
 
 [lib]
 name = "gtlv_core"
 
+[features]
+default = []
+# 可选：滑动背景还原与缺口定位
+slide = []
+
 [dependencies]
-# 推理引擎（yolo=nano ONNX 加载，siamese=NNEF 加载）
-tract-onnx = "=0.23.9"
-tract-nnef = "=0.23.9"
+# 推理引擎（加载 NNEF 格式的单路 YOLO26-JDE 模型）
+tract-nnef = "=0.23.11"
 # 图像解码：仅验证码所需 png/jpeg
 image = { version = "0.25", default-features = false, features = [
     "png",
     "jpeg",
 ] }
 anyhow = "1"
-log = "0.4"
